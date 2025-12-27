@@ -11,15 +11,9 @@ if __name__ == "__main__":
 
     configs = read_config("configs/configs.yaml")
 
-    metadata2_remover = Metadata2Remover(configs, input_file)
-    metadata, file_after_metadata_removal = metadata2_remover.run()
-
-    padding_remover = PaddingRemover(metadata["padding"], file_after_metadata_removal)
-    removed_padding_path, file_without_padding = padding_remover.run()
-
     decoder = RSDecoder(
-        metadata,
-        file_without_padding,
+        configs,
+        Path(input_file),
     )
     decoded_file_path = decoder.run()
 

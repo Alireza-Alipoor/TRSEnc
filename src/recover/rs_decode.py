@@ -20,7 +20,7 @@ class RSDecoder:
     """
 
     def __init__(self, config, in_path: Path):
-        self.rs_params = config["rs"]
+        self.rs_params = config["Reed-Solomon"]
         self.block_size = self.rs_params["nsize"] - self.rs_params["nsym"]
         self.RS = RSCodec(**self.rs_params)
 
@@ -38,7 +38,7 @@ class RSDecoder:
         nsize = self.rs_params["nsize"]
         nsym = self.rs_params["nsym"]
         block_size = nsize - nsym
-        blocks = config["size_before_padding"] // nsize
+        blocks = in_path.stat().st_size // nsize
         self.original_size = blocks * block_size
         self.output_size: int | None = None
 
@@ -192,7 +192,6 @@ class RSDecoder:
                 logger.error(f"Failed to delete file {target}: {e}")
 
     def run(self) -> Path:
-
         self.untranspose()
         result = self.decode()
         self.cleanup_intermediate_files()
