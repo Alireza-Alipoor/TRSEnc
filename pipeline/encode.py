@@ -17,9 +17,3 @@ if __name__ == "__main__":
 
     rs_encode = RSEncoding(configs, input_file_path)
     rs_encoded_file = rs_encode.run()
-
-    padding = PaddingAdder(configs, rs_encoded_file)
-    padded_file = padding.run()
-
-    Metadata2Adde = Metadata2Adder(configs, padded_file)
-    Metadata2Adde.run()
