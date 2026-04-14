@@ -10,6 +10,5 @@ encoding:
   destination_directory: "artifacts" 
   padding_size:  1073741824           #padding size = 1 Gb
   encoded_file_suffix : ".dll"    
-  metadata2:
-    delimiter: b"\xDE\xAD\xBE\xEF"
+  delimiter: b"\xDE\xAD\xBE\xEF"
 decoding:
