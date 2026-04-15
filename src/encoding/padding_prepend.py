@@ -67,15 +67,15 @@ class PaddingAdder:
 
     def _ensure_encoded_suffix(self):
         """Ensure the file has the correct encoded suffix."""
-        if self.encoded_suffix and str(self.file_path).endswith(self.encoded_suffix):
-            return self.file_path
+        if self.encoded_suffix and str(self.in_path).endswith(self.encoded_suffix):
+            return self.in_path
 
         if not self.encoded_suffix:
-            return self.file_path
+            return self.in_path
 
         new_path = self.in_path.with_name(self.in_path.name + self.encoded_suffix)
-        self.file_path.rename(new_path)
-        self.file_path = new_path
+        self.in_path.rename(new_path)
+        self.in_path = new_path
         return new_path
 
     def run(self):
