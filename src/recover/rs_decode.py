@@ -20,7 +20,7 @@ class RSDecoder:
     """
 
     def __init__(self, config, in_path: Path):
-        self.rs_params = config["rs"]
+        self.rs_params = config["decode"]["reed_solomon"]
         self.block_size = self.rs_params["nsize"] - self.rs_params["nsym"]
         self.RS = RSCodec(**self.rs_params)
 
@@ -192,7 +192,6 @@ class RSDecoder:
                 logger.error(f"Failed to delete file {target}: {e}")
 
     def run(self) -> Path:
-
         self.untranspose()
         result = self.decode()
         self.cleanup_intermediate_files()
