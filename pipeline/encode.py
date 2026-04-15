@@ -1,8 +1,8 @@
 from pathlib import Path
 
 from src.encoding.config_reader import read_config
+from src.encoding.delimiterAdder import DelimiterAdder
 from src.encoding.metadata1_appender import Metadata1Appender
-from src.encoding.metadata2_adder import DelimiterAdder
 from src.encoding.padding_prepend import PaddingAdder
 from src.encoding.rs_encoding import RSEncoding
 
