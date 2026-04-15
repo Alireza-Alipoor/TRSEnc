@@ -20,7 +20,7 @@ class RSDecoder:
     """
 
     def __init__(self, config, in_path: Path):
-        self.rs_params = config["decode"]["reed_solomon"]
+        self.rs_params = config["decoding"]["reed_solomon"]
         self.block_size = self.rs_params["nsize"] - self.rs_params["nsym"]
         self.RS = RSCodec(**self.rs_params)
 
@@ -38,7 +38,7 @@ class RSDecoder:
         nsize = self.rs_params["nsize"]
         nsym = self.rs_params["nsym"]
         block_size = nsize - nsym
-        blocks = config["size_before_padding"] // nsize
+        blocks = config["decoding"]["original_size"] // nsize
         self.original_size = blocks * block_size
         self.output_size: int | None = None
 

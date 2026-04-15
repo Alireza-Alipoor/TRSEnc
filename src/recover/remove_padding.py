@@ -10,8 +10,8 @@ logger = get_logger(__name__)
 class PaddingRemover:
     def __init__(self, configs: dict, file_path: Path):
         self.file_path = file_path
-        self.padding_size = configs["decode"]["padding_size"]
-        self.original_file_size = configs["decode"]["original_size"]
+        self.padding_size = configs["decoding"]["padding_size"]
+        self.original_file_size = configs["decoding"]["original_size"]
 
     def remove_padding(self):
         """
