@@ -11,6 +11,7 @@ class PaddingAdder:
         self.in_path = in_path
         self.input_size = in_path.stat().st_size
         self.padding_size = min(config["encoding"]["padding_size"], self.input_size)
+        self.encoded_suffix = config["encoding"]["encoded_file_suffix"]
 
     def add_padding(self):
         try:
@@ -64,6 +65,20 @@ class PaddingAdder:
             logger.error(f"Error adding padding to file {self.in_path}: {str(e)}")
             raise
 
+    def _ensure_encoded_suffix(self):
+        """Ensure the file has the correct encoded suffix."""
+        if self.encoded_suffix and str(self.file_path).endswith(self.encoded_suffix):
+            return self.file_path
+
+        if not self.encoded_suffix:
+            return self.file_path
+
+        new_path = self.in_path.with_name(self.in_path.name + self.encoded_suffix)
+        self.file_path.rename(new_path)
+        self.file_path = new_path
+        return new_path
+
     def run(self):
         self.add_padding()
-        return self.in_path
+        final_path = self._ensure_encoded_suffix()
+        return final_path
