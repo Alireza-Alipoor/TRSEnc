@@ -8,30 +8,46 @@ logger = get_logger(__name__)
 
 
 class PaddingRemover:
-    def __init__(self, padding_size: int, file_path: Path):
+    def __init__(self, configs: dict, file_path: Path):
         self.file_path = file_path
-        self.padding_size = padding_size
-        self.input_size = self.file_path.stat().st_size
+        self.padding_size = configs["decode"]["padding_size"]
+        self.original_file_size = configs["decode"]["original_size"]
 
     def remove_padding(self):
+        """
+        Removes the prepended padding and any appended junk data.
+        Saves the padding to a separate file and overwrites the original
+        file with the cleaned original content.
+        """
+        temp_path = None
         try:
+            total_size = os.path.getsize(self.file_path)
             logger.info(
-                f"Removing first {self.padding_size / (1024**3):.2f} GB of padding from file: {self.file_path}"
+                f"Total file size: {total_size / (1024**3):.2f} GB. "
+                f"Removing first {self.padding_size / (1024**3):.2f} GB of padding. "
+                f"Expected original content size: {self.original_file_size / (1024**3):.2f} GB."
             )
 
-            new_size = self.input_size - self.padding_size
+            # Ensure the file is large enough to contain both padding and the original data
+            if total_size < self.padding_size + self.original_file_size:
+                raise ValueError(
+                    f"File is too small: {total_size} bytes, but need at least "
+                    f"{self.padding_size + self.original_file_size} bytes."
+                )
 
+            # Paths for temporary and output files
             temp_path = self.file_path.with_suffix(".tmp")
-            removed_padding_path = self.file_path.with_suffix(
-                ".removed_padding"
-            )  # File to store removed padding
+            removed_padding_path = self.file_path.with_suffix(".removed_padding")
 
+            # 1. Save the padding prefix
             with open(removed_padding_path, "wb") as padding_file:
                 with open(self.file_path, "rb") as original_file:
                     padding_file.write(original_file.read(self.padding_size))
+            logger.info(f"Saved padding to: {removed_padding_path}")
 
+            # 2. Extract the original content (skip padding, take exactly original_file_size bytes)
             with open(temp_path, "wb") as temp_file:
-                temp_file.truncate(new_size)
+                temp_file.truncate(self.original_file_size)  # pre-allocate
 
             with (
                 open(self.file_path, "rb") as original_file,
@@ -43,18 +59,23 @@ class PaddingRemover:
                     with mmap.mmap(
                         temp_file.fileno(), 0, access=mmap.ACCESS_WRITE
                     ) as temp_mmap:
-                        temp_mmap[:new_size] = original_mmap[self.padding_size :]
+                        # Copy exactly original_file_size bytes starting after padding
+                        start = self.padding_size
+                        end = start + self.original_file_size
+                        temp_mmap[:] = original_mmap[start:end]
 
+            # 3. Replace original file with cleaned content
             os.replace(temp_path, self.file_path)
             logger.info(
-                f"Successfully removed padding. New file size: {self.file_path.stat().st_size / (1024**3):.2f} GB"
+                f"Successfully cleaned file. New size: {self.file_path.stat().st_size / (1024**3):.2f} GB"
             )
-            logger.info(f"Removed padding saved to: {removed_padding_path}")
 
             return removed_padding_path, self.file_path
 
         except Exception as e:
             logger.error(f"Error removing padding from file {self.file_path}: {str(e)}")
+            if temp_path and temp_path.exists():
+                temp_path.unlink(missing_ok=True)
             raise
 
     def run(self):
