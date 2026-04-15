@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from src.encoding.config_reader import read_config
-from src.encoding.delimiterAdder import DelimiterAdder
 from src.encoding.metadata1_appender import Metadata1Appender
 from src.encoding.padding_prepend import PaddingAdder
 from src.encoding.rs_encoding import RSEncoding
@@ -20,6 +19,3 @@ if __name__ == "__main__":
 
     padding = PaddingAdder(configs, rs_encoded_file)
     padded_file = padding.run()
-
-    delimiterAdd = DelimiterAdder(configs, padded_file)
-    delimiterAdd.run()
