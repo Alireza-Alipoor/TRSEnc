@@ -8,8 +8,8 @@ encoding:
     c_exp: 8                         # Galois Field exponent (2^c_exp)
     single_gen: True                 # Use single generator polynomial
   destination_directory: "artifacts" 
-  padding_size:  1073741824           #padding size = 50 Mb
-  encoded_file_suffix : ".dll"    
+  padding_size:  2500000000           #padding size = 50 Mb
+  encoded_file_suffix : ".bak"    
   delimiter: b"\xDE\xAD\xBE\xEF"
 decoding:
   reed_solomon:
@@ -20,6 +20,6 @@ decoding:
     generator: 2                     # Generator element
     c_exp: 8                         # Galois Field exponent (2^c_exp)
     single_gen: True                 # Use single generator polynomial
-  padding_size:  1073741824          #padding size = 50 Mb
-  orginal_size:  
+  padding_size:  2500000000          #padding size = 50 Mb
+  original_size:  12278213790
   delimiter: b"\xDE\xAD\xBE\xEF"
